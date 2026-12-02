@@ -32,7 +32,7 @@ export function onKeyPress(callback) {
 }
 
 /**
- * Pretvori položaj miške iz okna v koordinate platna (800x450 ...), tudi če je
+ * Pretvori položaj miške iz okna v koordinate platna (1280x720 ...), tudi če je
  * platno v CSS-u povečano/pomanjšano. clientLeft/clientTop/clientWidth ne
  * vključujejo obrobe (border), zato so koordinate natančne.
  * @param {MouseEvent} e
@@ -40,12 +40,24 @@ export function onKeyPress(callback) {
  */
 export function mouseOnCanvas(e, canvas) {
   const rect = canvas.getBoundingClientRect();
+  const left = e.clientX - rect.left - canvas.clientLeft;
+  const top = e.clientY - rect.top - canvas.clientTop;
+
+  // Celoten zaslon: element je velik kot zaslon, slika pa je v njem ohranjena
+  // v razmerju in na sredini (object-fit: contain) — odštejemo črne robove.
+  if (document.fullscreenElement === canvas) {
+    const scale = Math.min(
+      canvas.clientWidth / canvas.width,
+      canvas.clientHeight / canvas.height
+    );
+    const offsetX = (canvas.clientWidth - canvas.width * scale) / 2;
+    const offsetY = (canvas.clientHeight - canvas.height * scale) / 2;
+    return { x: (left - offsetX) / scale, y: (top - offsetY) / scale };
+  }
+
   const scaleX = canvas.width / canvas.clientWidth;
   const scaleY = canvas.height / canvas.clientHeight;
-  return {
-    x: (e.clientX - rect.left - canvas.clientLeft) * scaleX,
-    y: (e.clientY - rect.top - canvas.clientTop) * scaleY,
-  };
+  return { x: left * scaleX, y: top * scaleY };
 }
 
 /**

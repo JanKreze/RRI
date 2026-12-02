@@ -9,6 +9,8 @@ import {
   SPRINT_MULTIPLIER,
   PLAYER_COLOR,
   PLAYER_MAX_HP,
+  CRIT_CHANCE,
+  CRIT_MULTIPLIER,
 } from "./config.js";
 import { keys } from "./input.js";
 import { moveWithWalls } from "./collision.js";
@@ -29,6 +31,8 @@ export function createPlayer(W, H) {
     hp: PLAYER_MAX_HP,
     maxHp: PLAYER_MAX_HP,
     hurtTimer: 0, // sekunde nedotakljivosti po zadetku (0 = lahko ga zadene)
+    critChance: CRIT_CHANCE, // verjetnost kritičnega zadetka (0..1)
+    critMultiplier: CRIT_MULTIPLIER, // množilnik škode ob kritu
   };
 }
 
