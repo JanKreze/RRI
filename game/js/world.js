@@ -8,11 +8,11 @@ import {
   DEBUG_DEFAULT,
   STATES,
   WALLS,
-  SHOT_COOLDOWN,
 } from "./config.js";
 import { createPlayer, updatePlayer } from "./player.js";
 import { spawnWave, updateEnemy, hurtPlayerOnContact } from "./enemies.js";
-import { createBullet, updateBullets } from "./bullets.js";
+import { updateBullets } from "./bullets.js";
+import { createWeapons, updateWeapons, toggleWeapon } from "./weapons.js";
 import { updatePopups } from "./popups.js";
 
 /**
@@ -24,7 +24,7 @@ export function createWorld(W, H) {
   const world = {
     W,
     H,
-    state: STATES.PLAYING, // MENU | PAUSED | PLAYING | GAME_OVER (glej config.js)
+    state: STATES.PLAYING, // MENU | PAUSED | PLAYING | GAME_OVER | SETTINGS (glej config.js)
     debug: DEBUG_DEFAULT,
     player: createPlayer(W, H),
     walls: WALLS,
@@ -34,7 +34,7 @@ export function createWorld(W, H) {
     mouse: { x: 0, y: 0, down: false }, // koordinate platna; listenerji v input.js
     bullets: [],
     popups: [], // lebdeče številke škode
-    shotTimer: 0, // sekunde do naslednjega dovoljenega strela
+    weapons: createWeapons(), // orožja igralca (weapons.js); vsa vklopljena delujejo hkrati
   };
   spawnWave(world, 1); // potrebuje world.player in world.walls
   return world;
@@ -42,14 +42,16 @@ export function createWorld(W, H) {
 
 /**
  * Nova igra brez osveževanja strani: nov igralec (max HP, začetna pozicija,
- * hurtTimer = 0), score = 0, prazne krogle, val 1 z novimi sovražniki,
- * state = PLAYING. Miška, debug in ovire ostanejo.
+ * hurtTimer = 0), score = 0, prazne krogle, orožja (cooldowni, orbite), val 1
+ * z novimi sovražniki, state = PLAYING. Miška, debug, ovire in preklopi orožij
+ * iz SETTINGS ostanejo.
  */
 export function resetGame(world) {
   world.player = createPlayer(world.W, world.H); // pred spawnom: spawn gleda igralca
   world.bullets = [];
   world.popups = [];
-  world.shotTimer = 0;
+  const enabledById = Object.fromEntries(world.weapons.map((w) => [w.id, w.enabled]));
+  world.weapons = createWeapons(enabledById);
   world.score = 0;
   spawnWave(world, 1); // nastavi wave = 1 in zamenja enemies
   world.state = STATES.PLAYING;
@@ -59,6 +61,19 @@ export function resetGame(world) {
 export function togglePause(world) {
   if (world.state === STATES.PLAYING) world.state = STATES.PAUSED;
   else if (world.state === STATES.PAUSED) world.state = STATES.PLAYING;
+}
+
+/** ESC: PLAYING <-> SETTINGS (preklop orožij za testiranje). V drugih stanjih ne naredi nič. */
+export function toggleSettings(world) {
+  if (world.state === STATES.PLAYING) world.state = STATES.SETTINGS;
+  else if (world.state === STATES.SETTINGS) world.state = STATES.PLAYING;
+}
+
+/** V SETTINGS preklopi orožje z danim indeksom (tipke 1, 2, 3). */
+export function toggleWeaponAt(world, index) {
+  if (world.state !== STATES.SETTINGS) return;
+  const weapon = world.weapons[index];
+  if (weapon) toggleWeapon(weapon);
 }
 
 /**
@@ -89,20 +104,15 @@ export function update(world, dt) {
   updatePopups(world, dt); // pred krogli: nov popup se prvi frejm še ne premakne
   updateBullets(world, dt);
 
+  // Orožja: vsa vklopljena delujejo hkrati (strel proti miški, orbite ...)
+  updateWeapons(world, dt);
+  // Sovražnike, ki jih je ubilo orožje (npr. orbite), odstrani pred pravilom valov
+  world.enemies = world.enemies.filter((e) => e.hp > 0);
+
   // PRAVILO VALOV: ko je arena prazna (vsi sovražniki uničeni), se začne
   // naslednji val z več sovražniki: spawnWave(world, world.wave + 1)
   if (world.enemies.length === 0) spawnWave(world, world.wave + 1);
 
   // Zatrepetanje sovražnika po zadetku usahne
   for (const e of world.enemies) e.flash = Math.max(0, e.flash - dt);
-
-  // Strel: časovnik teče z dt; strelja samo, ko je <= 0 in je miška pritisnjena
-  world.shotTimer = Math.max(0, world.shotTimer - dt);
-  if (world.mouse.down && world.shotTimer <= 0) {
-    const bullet = createBullet(world.player, world.mouse);
-    if (bullet) {
-      world.bullets.push(bullet);
-      world.shotTimer = SHOT_COOLDOWN;
-    }
-  }
 }

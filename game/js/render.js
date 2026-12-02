@@ -8,9 +8,9 @@ import {
   STATES,
   WALL_COLOR,
   PLAYER_HIT_COLOR,
-  BULLET_COLOR,
   ENEMY_HIT_COLOR,
-  BULLET_DAMAGE,
+  ENEMY_BAR_MIN_HP,
+  WEAPONS,
   ENEMY_BAR_H,
   ENEMY_BAR_FILL,
   POPUP_LIFETIME,
@@ -49,8 +49,8 @@ export function draw(ctx, world, W, H) {
     ctx.fillStyle = enemy.flash > 0 ? ENEMY_HIT_COLOR : enemy.color;
     ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
 
-    // Palica HP samo, če sovražnik vzdrži več kot en zadetek (walker; runner je nima)
-    if (enemy.maxHp > BULLET_DAMAGE) {
+    // Palica HP samo, če sovražnik vzdrži več kot en zadetek pištole (walker; runner je nima)
+    if (enemy.maxHp > ENEMY_BAR_MIN_HP) {
       const barY = enemy.y - 8 >= 0 ? enemy.y - 8 : enemy.y + enemy.h + 4;
       ctx.fillStyle = HP_BAR_BG;
       ctx.fillRect(enemy.x, barY, enemy.w, ENEMY_BAR_H);
@@ -69,12 +69,25 @@ export function draw(ctx, world, W, H) {
   ctx.fillRect(player.x + 8, player.y + 8, 6, 6);
   ctx.fillRect(player.x + 18, player.y + 8, 6, 6);
 
-  // Krogle (krog s središčem x, y)
-  ctx.fillStyle = BULLET_COLOR;
+  // Krogle (krog s središčem x, y; barva in velikost sta odvisni od orožja)
   for (const b of world.bullets) {
+    ctx.fillStyle = b.color;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  // Orbite (pasivno orožje): kroglice, ki krožijo okoli igralca
+  for (const w of world.weapons) {
+    ctx.fillStyle = WEAPONS[w.id].color;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+    ctx.lineWidth = 2;
+    for (const orb of w.orbs) {
+      ctx.beginPath();
+      ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 
   // Lebdeče številke škode (bledijo skozi življenjsko dobo)
@@ -86,7 +99,7 @@ export function draw(ctx, world, W, H) {
   for (const p of world.popups) {
     ctx.globalAlpha = Math.max(0, 1 - p.age / POPUP_LIFETIME);
     ctx.strokeText(p.text, p.x, p.y);
-    ctx.fillStyle = POPUP_COLOR;
+    ctx.fillStyle = p.color ?? POPUP_COLOR; // krit ima svojo barvo
     ctx.fillText(p.text, p.x, p.y);
   }
   ctx.globalAlpha = 1;
@@ -111,13 +124,19 @@ export function draw(ctx, world, W, H) {
   ctx.fillText(state, 12, 12);
 
   // Palica zdravja med igro (in v pavzi, ko je svet zamrznjen)
-  if (state === STATES.PLAYING || state === STATES.PAUSED) {
+  if (
+    state === STATES.PLAYING ||
+    state === STATES.PAUSED ||
+    state === STATES.SETTINGS
+  ) {
     drawHud(ctx, world, W); // najprej temna plošča in besedilo
     drawHpBar(ctx, player, W);
+    drawWeaponList(ctx, world, H);
   }
 
   if (debug) drawDebug(ctx, world);
   if (state === STATES.PAUSED) drawPause(ctx, W, H);
+  if (state === STATES.SETTINGS) drawSettings(ctx, world, W, H);
   if (state === STATES.GAME_OVER) drawGameOver(ctx, world, W, H);
 }
 
@@ -133,6 +152,72 @@ function drawHud(ctx, world, W) {
   ctx.textBaseline = "top";
   ctx.fillText(`Val: ${world.wave}`, W - 12, 38);
   ctx.fillText(`Točke: ${world.score}`, W - 12, 60);
+}
+
+/** Seznam orožij spodaj levo: barvna pika + ime; izklopljena so zatemnjena. */
+function drawWeaponList(ctx, world, H) {
+  const rowH = 22;
+  const x = 12;
+  const top = H - 12 - world.weapons.length * rowH;
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+  ctx.fillRect(x - 6, top - 6, 150, world.weapons.length * rowH + 8);
+
+  ctx.font = "bold 14px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  world.weapons.forEach((w, i) => {
+    const def = WEAPONS[w.id];
+    const y = top + i * rowH + rowH / 2 - 2;
+    ctx.globalAlpha = w.enabled ? 1 : 0.35;
+    ctx.fillStyle = def.color;
+    ctx.beginPath();
+    ctx.arc(x + 6, y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e8eaed";
+    ctx.fillText(`${i + 1}  ${def.name}`, x + 20, y);
+  });
+  ctx.globalAlpha = 1;
+}
+
+/** Nastavitve (test): preklop orožij s tipkami 1-3, ESC nazaj v igro. */
+function drawSettings(ctx, world, W, H) {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#e8eaed";
+  ctx.font = "bold 40px system-ui, sans-serif";
+  ctx.fillText("NASTAVITVE", W / 2, H / 2 - 120);
+  ctx.font = "16px system-ui, sans-serif";
+  ctx.fillText("Orožja (test): tipke 1–3 vklopijo / izklopijo", W / 2, H / 2 - 84);
+
+  world.weapons.forEach((w, i) => {
+    const def = WEAPONS[w.id];
+    const y = H / 2 - 40 + i * 44;
+    ctx.fillStyle = def.color;
+    ctx.beginPath();
+    ctx.arc(W / 2 - 200, y, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = w.enabled ? "#e8eaed" : "#6b7280";
+    ctx.font = "bold 22px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`[${i + 1}] ${def.name}`, W / 2 - 178, y);
+    ctx.textAlign = "right";
+    ctx.fillStyle = w.enabled ? "#22c55e" : "#ef4444";
+    ctx.fillText(w.enabled ? "VKLOPLJENO" : "IZKLOPLJENO", W / 2 + 200, y);
+  });
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#e8eaed";
+  ctx.font = "16px system-ui, sans-serif";
+  ctx.fillText("ESC = nazaj v igro", W / 2, H / 2 + 120);
+  if (world.weapons.every((w) => !w.enabled)) {
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillText("Vsa orožja so izklopljena: igralec ne strelja.", W / 2, H / 2 + 150);
+  }
 }
 
 /** Temnejši overlay in veliko besedilo GAME OVER čez zamrznjen svet. */

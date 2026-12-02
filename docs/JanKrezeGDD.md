@@ -15,7 +15,7 @@ Projektna faza: **lastna igra**
 | Žanr | *top-down survival* / … |
 | Platforma | *brskalnik (HTML5 Canvas + JS)* |
 | Ciljna dolžina ene seje | *3-4 min* |
-| Datum / verzija GDD | *25.11.2026* |
+| Datum / verzija GDD | *2.12.2026* |
 
 ## 2. Elevator pitch (2–3 stavki)
 
@@ -35,18 +35,22 @@ Za vsako mehaniko: **vhod → pravilo → feedback**.
 | # | Mehanika | Vhod | Pravilo | Feedback |
 |---|----------|------|---------|----------|
 | 1 | Premikanje | *WASD, arrowkeys* | *clamp na robu play-area-je ter poševno premikanje* | *premikanje igralca* |
-| 2 | Streljanje | *miška - leftclick (držanje)* | *0.3 secs cooldown, izstrelek leti 700 px/s proti kazalcu* | *rumen okrogel izstrelek, "-10" nad zadetim sovražnikom* |
+| 2 | Streljanje | *miška - leftclick (držanje)* | *0.3 secs cooldown, izstrelek leti 700 px/s proti kazalcu, 10 škode* | *rumen okrogel izstrelek, "-10" nad zadetim sovražnikom* |
+| 2b | Kritični zadetek | */ (izžreba se ob vsakem strelu)* | *5 % šansa, krit naredi 150 % škode (15 namesto 10); vrednosti sta na igralcu (critChance, critMultiplier), zato ju lahko nadgradnje spremenijo* | *številka škode je ob kritu rdeča ("-15"), navadna je rumena* |
 | 3 | Škoda / HP | *kontakt z sovražnikom* | *30 starting HP, 10 škode/kontakt, 1 sec invulnerability timer* | *igralec postane rdeč za 1 s, palica HP s številom* |
 | 4 | Valovi / napredek | */* | *nov val, ko je arena prazna; val n ima n + 1 sovražnikov, od vala 2 tudi runnerji; walker 50 točk, runner 30* | *HUD: val in točke, izpis točk ob smrti* |
-| 5 | *menjava orožij, uporaba več orožij na enkrat (1 primary, 1 secondary) - omogoča dodajanje težjih sovražnikov* | */* | */* | */* |
+| 5 | Orožja (več naenkrat, brez slotov) | *miška (držanje) za strelna orožja; pasivno orožje deluje samo* | *vsa vklopljena orožja delujejo istočasno, vsako ima svoj cooldown. Pištola: 10 škode, 0,3 s. Šibrovka: 5 kroglic × 6, 0,9 s, doseg 360 px, pahljača. Orbite: 3 kroglice okoli igralca, 8 škode, ista tarča največ na 0,4 s. Krit se izžreba za vsak zadetek posebej* | *vsako orožje ima svojo barvo in velikost krogle; seznam orožij v HUD spodaj levo* |
+| 5b | Nastavitve orožij (test) | *ESC, nato tipke 1–3* | *vklop/izklop posameznega orožja; če so vsa izklopljena, igralec ne strelja. Začasno, do izbire orožij ob napredku* | *stanje SETTINGS: zatemnjena igra, seznam orožij z VKLOPLJENO/IZKLOPLJENO* |
 | 6 | *power-upi (health regen, shields, movement speed boost), 1-2x na opravljen val, vsaki igri doda edinstvenost, zaenkrat so še neimplementirani* | */* | */* | */* |
 | 7 | *ranged sovražniki, oteži preživetje igralca* | */* | */* | */* |
+| 8 | Celoten zaslon | *tipka F* | *preklop celozaslonskega načina; razmerje 16:9 ostane, ciljanje z miško se prilagodi* | *platno zapolni zaslon, črni robovi, če zaslon ni 16:9* |
 
 ## 5. Igralec
 
 - Velikost / hitrost (začetne vrednosti): *32, 320*
 - Zdravje: *starting HP 30*
-- Orožje / cooldown: *različna orožja planirana, trenutno samo eno - 0.3s cooldown*
+- Kritični zadetek: *5 % šansa, 150 % škode*
+- Orožje / cooldown: *tri orožja (podatki v WEAPONS v config.js): pištola 0,3 s, šibrovka 0,9 s, orbite (pasivno). Vsa delujejo hkrati; v SETTINGS jih lahko izklopiš*
 - Omejitve: *trenutno neznane*
 
 ## 6. Sovražniki / ovire
@@ -68,7 +72,7 @@ Za **Dungeon Escape**: namesto valov opiši sobe, ključe, izhod.
 
 ## 8. Stanja igre
 
-- `MENU` → `PLAYING` → `GAME_OVER` → `PAUSE`
+- `MENU` → `PLAYING` → `GAME_OVER` → `PAUSE` · začasno `SETTINGS` (ESC, preklop orožij za testiranje)
 - Kaj vidi igralec v vsakem stanju: *MENU ni implementiran, v PLAYING stanju vidi stanje igre + sebe + sovražnike, izstrelke etc. valove, score, svoj HP, enemy HP, v PAUSE vidi freeze frame + "PAUSE" text, v GAME_OVER vidi napis Game Over ter svoj score*
 
 ## 9. UI / HUD
@@ -90,7 +94,7 @@ Za **Dungeon Escape**: namesto valov opiši sobe, ključe, izhod.
 
 - Datoteke: `index.html`, `style.css`, `assets/`, `js/`
 - Brez Phaser / Three.js (dogovor predmeta)
-- Znane omejitve: *brez pathfindinga (sovražnik se ob zidu ustavi), brez menija, en tip orožja*
+- Znane omejitve: *brez pathfindinga (sovražnik se ob zidu ustavi), brez menija, orožja se zaenkrat samo preklapljajo v SETTINGS (še ni izbire ob napredku); igralno polje je fiksnih 1280×620 (kamere ni), dve delilni steni (vsaka v dveh kosih z vrzeljo na sredini) delita polje na tri dele*
 
 ## 12. Lastna igra (projektna faza)
 
@@ -120,6 +124,9 @@ Po tednu 8: lastna igra, ne dodatni tedni polisha skupne baze kot glavni cilj. G
 | 18.11.2026 | Score, valovi, HUD |
 | 25.11.2026 | Runnerji, premik proti igralcu |
 | 25.11.2026 | Stabilizacija, README skupne baze, GDD uskladen z igro |
+| 2.12.2026 | Projekt (Roguelite Arena): krit (5 % / 150 %) z drugo barvo številke, polje 1280×620 z novimi zidovi, F = celoten zaslon |
+| 2.12.2026 | Sistem orožij (pištola, šibrovka, orbite), SETTINGS stanje (ESC) za vklop/izklop orožij |
+| 2.12.2026 | Krit številka rdeča, polje nižje (620), delilne stene razdeljene na dva kosa z vrzeljo, da se sredina ne da "campati" |
 ---
 
 *Oddaja: ta GDD + povezava do repozitorija. Posodobi pred demom lastne igre (`projekt/`).*
