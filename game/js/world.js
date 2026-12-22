@@ -8,10 +8,8 @@ import {
   DEBUG_DEFAULT,
   STATES,
   WALLS,
-  WEAPON_ORDER,
   CHOICE_INPUT_DELAY,
-  TIER_FIRST_WAVES,
-} from "./config.js"; // TIER_FIRST_WAVES: glej stopnje sovražnikov
+} from "./config.js";
 import { createPlayer, updatePlayer } from "./player.js";
 import { spawnWave, updateEnemy, hurtPlayerOnContact } from "./enemies.js";
 import { updateBullets } from "./bullets.js";
@@ -19,7 +17,6 @@ import {
   createWeapons,
   updateWeapons,
   toggleWeapon,
-  addWeapon,
 } from "./weapons.js";
 import { createOffer, applyOption } from "./upgrades.js";
 import { updatePopups } from "./popups.js";
@@ -124,32 +121,6 @@ export function chooseOption(world, index) {
   world.choice = null;
   spawnWave(world, world.wave + 1);
   world.state = STATES.PLAYING;
-}
-
-/** TEST (SETTINGS, tipka N): pobije vse sovražnike, da se takoj ponudi izbira. */
-export function debugSkipWave(world) {
-  if (world.state !== STATES.SETTINGS) return;
-  world.enemies = [];
-  world.state = STATES.PLAYING;
-}
-
-/**
- * TEST (SETTINGS, tipka T): naslednji val bo prvi val naslednje stopnje
- * sovražnikov (11, nato 21). Brez nadgradenj, samo za ogled stopenj.
- */
-export function debugSkipTier(world) {
-  if (world.state !== STATES.SETTINGS) return;
-  const next = TIER_FIRST_WAVES.find((w) => w > world.wave + 1);
-  if (next === undefined) return;
-  world.wave = next - 1; // po izbiri se spawna val `next`
-  world.enemies = [];
-  world.state = STATES.PLAYING;
-}
-
-/** TEST (SETTINGS, tipka G): igralec dobi vsa orožja. */
-export function debugGiveAllWeapons(world) {
-  if (world.state !== STATES.SETTINGS) return;
-  for (const id of WEAPON_ORDER) addWeapon(world, id);
 }
 
 /**

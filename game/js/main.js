@@ -16,9 +16,6 @@ import {
   toggleSettings,
   toggleWeaponAt,
   chooseOption,
-  debugSkipWave,
-  debugSkipTier,
-  debugGiveAllWeapons,
   resetGame,
   backToMenu,
 } from "./world.js";
@@ -58,10 +55,6 @@ onKeyPress((key) => {
     chooseOption(world, Number(key) - 1);
     toggleWeaponAt(world, Number(key) - 1);
   }
-  // SETTINGS, samo za testiranje: N = preskoči val, G = vsa orožja
-  if (key === "n") debugSkipWave(world);
-  if (key === "g") debugGiveAllWeapons(world);
-  if (key === "t") debugSkipTier(world);
   // MENU: Enter ali preslednica začne igro
   if ((key === "enter" || key === " ") && world.state === STATES.MENU) resetGame(world);
   // R = nova igra, M = meni; samo po koncu igre (da ju ne sprožimo po nesreči med igranjem)

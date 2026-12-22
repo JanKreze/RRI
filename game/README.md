@@ -16,7 +16,7 @@ py -m http.server 8080
 Nato odpri <http://localhost:8080>.
 
 > Če se po spremembi kode nič ne spremeni, je v predpomnilniku stara različica.
-> Odpri DevTools (F12) → Network → obkljukaj **Disable cache** in/ali osveži s **Ctrl+Shift+R**.
+> Odpri DevTools (F12) → Network → obkljukaj **Disable cache** in osveži s **Ctrl+Shift+R**.
 
 ## Kontrole
 
@@ -30,10 +30,9 @@ Nato odpri <http://localhost:8080>.
 | `P` | Pavza |
 | `F` | Celoten zaslon |
 | `Z` | Zvok vklop / izklop (shrani se) |
-| `ESC` | Nastavitve: vklop/izklop orožij s tipkami `1`–`5` (za testiranje) |
+| `ESC` | Nastavitve: vklop/izklop orožij s tipkami `1`–`5` |
 | `R` / `M` | Po GAME OVER: nova igra / meni |
 | `F3` | Debug izpis |
-| `N`, `G`, `T` (samo v nastavitvah) | Testne tipke: preskoči val, vsa orožja, skok na stopnjo sovražnikov. **Se odstranijo pred demom.** |
 
 ## Orožja in nadgradnje
 
@@ -83,7 +82,7 @@ Igro razvijam s pomočjo AI (Claude). Delitev dela:
 - skripti, ki generirata pixel-art slike in zvoke (`assets/source/`); asseti so zato "lastni", a izdelani z AI pomočjo;
 - avtomatski testi (Node in headless brskalnik), ki jih AI poganja po vsakem koraku; osnutki dokumentacije.
 
-**Kako razumem kodo:** vsaka funkcija ima komentar v slovenščini; orožje je vnos v `WEAPONS` + funkcija v `weapons.js` glede na `type`; škoda gre vedno skozi `damageEnemy` v `combat.js`; po valu `world.js` preide v CHOICE, `upgrades.js` sestavi kartice, `chooseOption` začne naslednji val.
+**Kako razumem kodo:** vsaka funkcija ima komentar v slovenščini; orožje je vnos v `WEAPONS` + funkcija v `weapons.js` glede na `type`; škoda gre vedno skozi `damageEnemy` v `combat.js`; po valu `world.js` preide v CHOICE, `upgrades.js` sestavi kartice, `chooseOption` začne naslednji val. Pri zagovoru lahko razložim loop z `dt`, trke (AABB, krog–pravokotnik), stanja in podatkovno vodene tabele.
 
 ## Asseti
 
@@ -96,7 +95,6 @@ Vsi asseti so lastni (generirani s skriptama v `assets/source/`), brez tujih avt
 - **Ni lestvice rezultatov** (točke se po GAME OVER ne shranijo).
 - **Zvok se vklopi šele po prvi tipki/kliku** (omejitev brskalnika). Glasnosti so nastavljene po občutku (`SOUNDS`, `MUSIC` v `config.js`).
 - **Celozaslonski način:** pri ne-16:9 zaslonu so črni robovi.
-- **Testne tipke** N/G/T so še v kodi (v nastavitvah).
 
 ## Zgodovina: teden 2 — kaj sem naredil
 

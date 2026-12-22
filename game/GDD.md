@@ -40,7 +40,7 @@ Za vsako mehaniko: **vhod → pravilo → feedback**.
 | 3 | Škoda / HP | *kontakt z sovražnikom* | *30 starting HP, škoda ob stiku je odvisna od sovražnika (10–25, glej §6), 1 sec invulnerability timer; če se dotika več sovražnikov, šteje najmočnejši udarec* | *igralec postane rdeč za 1 s, palica HP s številom* |
 | 4 | Valovi / napredek | */* | *nov val, ko je arena prazna; val n ima n + 1 sovražnikov, od vala 2 tudi runnerji; točke glede na vrsto in stopnjo (§6)* | *HUD: val in točke, izpis točk ob smrti* |
 | 5 | Orožja (več naenkrat, brez slotov) | *miška (držanje) za strelna orožja; pasivno orožje deluje samo* | *vsa vklopljena orožja delujejo istočasno, vsako ima svoj cooldown. Pištola: 10 škode, 0,3 s. Šibrovka: 5 kroglic × 6, 0,9 s, doseg 360 px, pahljača. Orbite: 3 kroglice okoli igralca, 8 škode, ista tarča največ na 0,4 s. Nož: zamah 115° v smer miške, doseg 85 px, 20 škode, 0,8 s, zadene vse v izseku. Granata: vržena na miško (največ 450 px), po 0,6 s eksplozija v polmeru 90 px, 28 škode, 1,8 s, zadene tudi za zidovi. Krit se izžreba za vsak zadetek posebej* | *vsako orožje ima svojo barvo in velikost krogle; seznam orožij v HUD spodaj levo* |
-| 5b | Nastavitve orožij (test) | *ESC, nato tipke 1–N; N = preskoči val, G = vsa orožja (samo za testiranje)* | *vklop/izklop posameznega orožja, ki ga igralec ima; če so vsa izklopljena, igralec ne strelja* | *stanje SETTINGS: zatemnjena igra, seznam orožij z VKLOPLJENO/IZKLOPLJENO, seznam izbranih nadgradenj* |
+| 5b | Nastavitve orožij (test) | *ESC, nato tipke 1–N (samo za testiranje orožij)* | *vklop/izklop posameznega orožja, ki ga igralec ima; če so vsa izklopljena, igralec ne strelja* | *stanje SETTINGS: zatemnjena igra, seznam orožij z VKLOPLJENO/IZKLOPLJENO, seznam izbranih nadgradenj* |
 | 5c | Izbira po valu (nadgradnje, nova orožja) | *tipke 1–3 ali klik na kartico* | *ko je val premagan, se igra zamrzne (stanje CHOICE) in ponudi 3 naključne kartice. Vsak 5. val (5, 10, …) so kartice nova orožja, ki jih igralec še nima (če jih ni več, nadgradnje), sicer nadgradnje: +10 max HP, povoj +15 HP, hitrost +10 %, krit šansa +5 %, krit škoda +25 %, škoda vseh orožij +15 %, hitrost vseh orožij +15 %, pištola +4 škode, šibrovka +1 kroglica, orbite +1 kroglica, nož +6 škode / +15 dosega, granata +10 škode / +15 polmera. Orožne nadgradnje se ponudijo šele, ko imaš orožje; večina ima zgornjo mejo izbir (max). Igralec začne samo s pištolo* | *3 kartice z barvo, imenom, opisom in številko tipke; kartica pod miško je poudarjena* |
 | 6 | *power-upi (health regen, shields, movement speed boost), 1-2x na opravljen val, vsaki igri doda edinstvenost, zaenkrat so še neimplementirani* | */* | */* | */* |
 | 7 | *ranged sovražniki, oteži preživetje igralca* | */* | */* | */* |
@@ -104,7 +104,7 @@ Za **Dungeon Escape**: namesto valov opiši sobe, ključe, izhod.
 
 - Datoteke: `index.html`, `style.css`, `assets/` (slike + `assets/README.md` z viri), `js/` (`assets.js` naloži slike; če manjkajo, igra nariše kvadrate)
 - Brez Phaser / Three.js (dogovor predmeta)
-- Znane omejitve: *brez pathfindinga (sovražnik se ob zidu ustavi); po 20. valu so vsa orožja pobrana, naprej so samo nadgradnje; ni lestvice rezultatov; testne tipke N/G/T so še v kodi; igralno polje je fiksnih 1280×620 (kamere ni), dve delilni steni (vsaka v dveh kosih z vrzeljo na sredini) delita polje na tri dele*
+- Znane omejitve: *brez pathfindinga (sovražnik se ob zidu ustavi); po 20. valu so vsa orožja pobrana, naprej so samo nadgradnje; ni lestvice rezultatov; igralno polje je fiksnih 1280×620 (kamere ni), dve delilni steni (vsaka v dveh kosih z vrzeljo na sredini) delita polje na tri dele*
 
 ## 12. Lastna igra (projektna faza)
 
@@ -143,7 +143,7 @@ Po tednu 8: lastna igra, ne dodatni tedni polisha skupne baze kot glavni cilj. G
 | 22.12.2026 | Zvok (WebAudio): 11 učinkov + glasbena zanka, generirano s skripto; tipka Z = vklop/izklop (shranjeno); zvok se odklene ob prvi tipki/kliku |
 | 22.12.2026 | Dve novi orožji: Nož (zamah po izseku, zadene vse pred teboj) in Granata (vržena na miško, eksplozija z area škodo); 4 nove nadgradnje; sprite igralca; pištola in šibrovka 20 % tišji |
 | 22.12.2026 | Nož počasnejši (cooldown 0,8 s, 20 škode), blažji učinek zamaha in 20 % tišji zvok; sovražniki imajo sprite "gleda gor", ko se premikajo navzgor |
-| 22.12.2026 | Sinhronizacija GDD z igro: pitch, 5 orožij, napredek, znane omejitve, §12 (lastna igra) izpolnjen; README dopolnjen (kontrole, kaj je moje / kaj AI, znane napake) |
+| 22.12.2026 | Sinhronizacija GDD z igro: pitch, 5 orožij, napredek, znane omejitve, §12 (lastna igra) izpolnjen; README dopolnjen (kontrole, kaj je moje / kaj AI, znane napake); odstranjene testne tipke N/G/T |
 ---
 
 *Oddaja: ta GDD + povezava do repozitorija. Posodobi pred demom lastne igre (`projekt/`).*

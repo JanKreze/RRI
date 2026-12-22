@@ -305,7 +305,7 @@ function drawSettings(ctx, world, W, H) {
   ctx.fillText("NASTAVITVE", W / 2, H / 2 - 120);
   ctx.font = "16px system-ui, sans-serif";
   ctx.fillText(
-    `Orožja (test): tipke 1–${world.weapons.length} vklopijo / izklopijo`,
+    "Orožja: pritisni številko za vklop / izklop",
     W / 2,
     H / 2 - 84
   );
@@ -332,7 +332,6 @@ function drawSettings(ctx, world, W, H) {
   ctx.font = "16px system-ui, sans-serif";
   ctx.fillText("ESC = nazaj v igro", W / 2, H / 2 + 120);
   ctx.fillStyle = "#9ca3af";
-  ctx.fillText("Test: N = preskoči val · T = skok na val 11 / 21 · G = vsa orožja", W / 2, H / 2 + 148);
 
   // Kaj je igralec do zdaj izbral
   const picked = UPGRADES.filter((u) => world.upgrades[u.id]).map(
@@ -341,12 +340,12 @@ function drawSettings(ctx, world, W, H) {
   ctx.fillText(
     picked.length ? `Nadgradnje: ${picked.join(", ")}` : "Nadgradnje: še nobene",
     W / 2,
-    H / 2 + 176
+    H / 2 + 148
   );
 
   if (world.weapons.every((w) => !w.enabled)) {
     ctx.fillStyle = "#fbbf24";
-    ctx.fillText("Vsa orožja so izklopljena: igralec ne strelja.", W / 2, H / 2 + 204);
+    ctx.fillText("Vsa orožja so izklopljena: igralec ne strelja.", W / 2, H / 2 + 176);
   }
 }
 
