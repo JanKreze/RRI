@@ -25,6 +25,18 @@ const PREVENT_DEFAULT = new Set([
 
 // Enkratni dogodki (npr. preklop debug načina) — brez stanja
 const pressListeners = [];
+const clickListeners = [];
+const mouseDownListeners = [];
+
+/** Registriraj funkcijo, ki se pokliče ob pritisku leve tipke miške (koordinate platna). */
+export function onMouseDown(callback) {
+  mouseDownListeners.push(callback);
+}
+
+/** Registriraj funkcijo, ki dobi koordinate platna ob kliku z levo tipko. */
+export function onClick(callback) {
+  clickListeners.push(callback);
+}
 
 /** Registriraj funkcijo, ki se pokliče ob pritisku tipke (brez ponavljanja). */
 export function onKeyPress(callback) {
@@ -73,7 +85,15 @@ export function initInput(canvas, mouse) {
     if (e.button !== 0) return; // samo leva tipka
     Object.assign(mouse, mouseOnCanvas(e, canvas));
     mouse.down = true;
+    for (const cb of mouseDownListeners) cb(mouseOnCanvas(e, canvas));
     e.preventDefault(); // brez izbiranja besedila ob vlečenju
+  });
+
+  // "click" se sproži šele ob spustitvi tipke, zato klik na kartico ne ustreli
+  // (mouse.down je takrat že false). Za menije in izbiro kartic.
+  canvas.addEventListener("click", (e) => {
+    const pos = mouseOnCanvas(e, canvas);
+    for (const cb of clickListeners) cb(pos);
   });
 
   // mouseup na window: igralec lahko spusti tipko tudi zunaj platna
@@ -87,6 +107,7 @@ export function initInput(canvas, mouse) {
       keys[k] = true;
       if (PREVENT_DEFAULT.has(k)) e.preventDefault();
     }
+    if (k === " ") e.preventDefault(); // preslednica (začetek igre v MENU) ne premakne strani
     if (!e.repeat) {
       for (const cb of pressListeners) cb(k);
     }

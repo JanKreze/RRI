@@ -33,6 +33,8 @@ export function createPlayer(W, H) {
     hurtTimer: 0, // sekunde nedotakljivosti po zadetku (0 = lahko ga zadene)
     critChance: CRIT_CHANCE, // verjetnost kritičnega zadetka (0..1)
     critMultiplier: CRIT_MULTIPLIER, // množilnik škode ob kritu
+    damageMult: 1, // množilnik škode vseh orožij (nadgradnje)
+    attackSpeedMult: 1, // množilnik hitrosti vseh orožij (nadgradnje)
   };
 }
 

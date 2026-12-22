@@ -3,41 +3,50 @@
  * Isti oblikovni vzorec kot igralec: { x, y, w, h, color } + hp, speed, points.
  * Teden 4: sovražnik stoji. Teden 6: stik odvzame igralcu HP.
  * Teden 7: HP, točke, valovi na robu. Teden 8: seek in dva tipa (KINDS).
+ * Projekt: tri stopnje (tier) vsake vrste in tank; škoda ob stiku je na sovražniku.
  */
 
 import {
+  FACING_THRESHOLD,
   KINDS,
+  tierForWave,
   CONTACT_MARGIN,
-  CONTACT_DAMAGE,
   HURT_COOLDOWN,
   WAVE_START_ENEMIES,
   WAVE_ENEMY_STEP,
   WAVE_RUNNERS_FROM,
   WAVE_RUNNER_SHARE,
+  WAVE_TANKS_FROM,
+  WAVE_TANK_SHARE,
   SPAWN_MIN_PLAYER_DISTANCE,
   SPAWN_GAP,
 } from "./config.js";
 import { aabbOverlap, moveWithWalls } from "./collision.js";
+import { play } from "./sound.js";
 
 /**
- * Ustvari sovražnika danega tipa (ključ v KINDS) na dani točki.
+ * Ustvari sovražnika dane vrste (ključ v KINDS) in stopnje na dani točki.
  * @param {number} x — levi rob
  * @param {number} y — zgornji rob
- * @param {string} kind — "walker" | "runner"
+ * @param {string} kind — "walker" | "runner" | "tank"
+ * @param {number} tier — stopnja 1-3 (glej KINDS in tierForWave v config.js)
  */
-export function createEnemy(x, y, kind = "walker") {
+export function createEnemy(x, y, kind = "walker", tier = 1) {
   const k = KINDS[kind];
+  const t = k.tiers[tier - 1];
   return {
     kind,
+    tier,
     x,
     y,
     w: k.size,
     h: k.size,
-    speed: k.speed, // px/s
-    color: k.color,
-    hp: k.hp,
-    maxHp: k.hp,
-    points: k.points, // točke za igralca ob uničenju
+    speed: t.speed, // px/s
+    color: t.color,
+    hp: t.hp,
+    maxHp: t.hp,
+    damage: t.damage, // HP, ki ga odnese en stik z igralcem
+    points: t.points, // točke za igralca ob uničenju
     flash: 0, // sekunde, ko je še obarvan po zadetku s kroglo (samo feedback)
   };
 }
@@ -61,6 +70,11 @@ export function updateEnemy(e, dt, world) {
   const dy = player.y + player.h / 2 - (e.y + e.h / 2);
   const dist = Math.hypot(dx, dy);
   if (dist < 1) return; // na istem mestu: smer ni določena
+
+  // Smer sprita: navzgor, ko je cilj dovolj nad njim; navzdol, ko je dovolj pod njim.
+  // Vmes (skoraj vodoravno) ostane prejšnja, da sprite ne utripa sem in tja.
+  if (dy / dist < -FACING_THRESHOLD) e.facingUp = true;
+  else if (dy / dist > FACING_THRESHOLD) e.facingUp = false;
 
   // Enotski vektor * hitrost * dt
   const step = e.speed * dt;
@@ -88,13 +102,18 @@ function isTouching(player, enemy) {
 /**
  * Če se igralec dotika sovražnika in ni nedotakljiv (hurtTimer <= 0),
  * mu odštej HP in zaženi nedotakljivost. HP ne gre pod 0.
+ * Če se dotika več sovražnikov hkrati, šteje najmočnejši udarec (ne seštevek:
+ * nedotakljivost po zadetku je ista, ne glede na število sovražnikov).
  */
 export function hurtPlayerOnContact(player, enemies) {
   if (player.hurtTimer > 0 || player.hp <= 0) return;
 
-  if (enemies.some((e) => isTouching(player, e))) {
-    player.hp = Math.max(0, player.hp - CONTACT_DAMAGE);
+  const touching = enemies.filter((e) => isTouching(player, e));
+  if (touching.length > 0) {
+    const damage = Math.max(...touching.map((e) => e.damage));
+    player.hp = Math.max(0, player.hp - damage);
     player.hurtTimer = HURT_COOLDOWN;
+    play("player_hurt");
   }
 }
 
@@ -147,7 +166,8 @@ function findSpawnPosition(world, placed, size) {
  * Nov val: nastavi world.wave = n in napolni world.enemies.
  * Skupno število: WAVE_START_ENEMIES + WAVE_ENEMY_STEP * (n - 1).
  * Val 1 so sami walkerji; od vala WAVE_RUNNERS_FROM je približno tretjina
- * runnerjev (vsaj eden), ostalo walkerji.
+ * runnerjev (vsaj eden); od vala WAVE_TANKS_FROM približno šestina tankov
+ * (vsaj eden); ostalo walkerji. Vsi so stopnje tierForWave(n).
  *
  * PRAVILO VALOV: ko je world.enemies.length === 0 (arena prazna),
  * update pokliče spawnWave(world, world.wave + 1).
@@ -160,21 +180,26 @@ export function spawnWave(world, n) {
     n >= WAVE_RUNNERS_FROM
       ? Math.max(1, Math.round(count * WAVE_RUNNER_SHARE))
       : 0;
+  const tanks =
+    n >= WAVE_TANKS_FROM ? Math.max(1, Math.round(count * WAVE_TANK_SHARE)) : 0;
+  const walkers = Math.max(0, count - runners - tanks);
+  const tier = tierForWave(n);
 
-  // Najprej večji (walkerji), da jim je lažje najti prostor
+  // Najprej največji (tanki, nato walkerji), da jim je lažje najti prostor
   const kinds = [
-    ...Array(count - runners).fill("walker"),
+    ...Array(tanks).fill("tank"),
+    ...Array(walkers).fill("walker"),
     ...Array(runners).fill("runner"),
   ];
 
   const enemies = [];
   for (const kind of kinds) {
     const p = findSpawnPosition(world, enemies, KINDS[kind].size);
-    if (p) enemies.push(createEnemy(p.x, p.y, kind));
+    if (p) enemies.push(createEnemy(p.x, p.y, kind, tier));
   }
 
   // Skrajna rešitev: arena nikoli ne sme ostati prazna (sicer bi se vali vrstili vsak frejm)
-  if (enemies.length === 0) enemies.push(createEnemy(0, 0, "walker"));
+  if (enemies.length === 0) enemies.push(createEnemy(0, 0, "walker", tier));
 
   world.enemies = enemies;
 }
