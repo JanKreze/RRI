@@ -145,5 +145,3 @@ Po tednu 8: lastna igra, ne dodatni tedni polisha skupne baze kot glavni cilj. G
 | 22.12.2026 | Nož počasnejši (cooldown 0,8 s, 20 škode), blažji učinek zamaha in 20 % tišji zvok; sovražniki imajo sprite "gleda gor", ko se premikajo navzgor |
 | 22.12.2026 | Sinhronizacija GDD z igro: pitch, 5 orožij, napredek, znane omejitve, §12 (lastna igra) izpolnjen; README dopolnjen (kontrole, kaj je moje / kaj AI, znane napake); odstranjene testne tipke N/G/T |
 ---
-
-*Oddaja: ta GDD + povezava do repozitorija. Posodobi pred demom lastne igre (`projekt/`).*
